@@ -17,7 +17,7 @@ For each RAW/preview pair, record:
 
 Do not pair by basename alone when two folders contain the same stem. Require relative paths plus metadata. Missing, duplicate, or conflicting matches become `未分類`.
 
-If the master RAW already has edits, do not reset it. Use a user-approved virtual copy, duplicate catalog, or dedicated representative photo. If none is available, stop before mutation.
+If the master RAW already has edits, do not reset it. Use a user-approved virtual copy (`create_virtual_copies` makes one when the Lightroom MCP `develop` toolset is enabled), duplicate catalog, or dedicated representative photo. If none is available, stop before mutation.
 
 ## 2. Culling contract
 
