@@ -8,6 +8,7 @@ import { VERSION } from "./version.js";
 import { getSkillPrompt, SKILL_PROMPT } from "./skill-prompt.js";
 import { SERVER_INSTRUCTIONS } from "./server-instructions.js";
 import { parseReadOnly } from "./read-only.js";
+import { refusalWithoutUserConfirmation } from "./user-confirmation.js";
 
 export type ServerDeps = ToolHandlerDeps | { callTool: ToolCaller };
 
@@ -43,6 +44,12 @@ export function createMcpServer(deps: ServerDeps, options: { toolsets?: readonly
     if (toolset) {
       return { isError: true, content: [{ type: "text", text: `Tool "${name}" is disabled. Enable "${toolset}" in LIGHTROOM_MCP_TOOLSETS and restart the server.` }] };
     }
+    const refusal = await refusalWithoutUserConfirmation(name, args, {
+      capabilities: server.getClientCapabilities(),
+      ask: (params, options) => ctx.mcpReq.elicitInput(params, options),
+      signal: ctx.mcpReq.signal,
+    });
+    if (refusal) return { isError: true, content: [{ type: "text", text: refusal }] };
     const progressToken = request.params._meta?.progressToken;
     return callTool(name, args ?? {}, {
       signal: ctx.mcpReq.signal,
